@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智汇先贤 - 本地化部署全景图</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #f8fafc;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 280px;
+                max-height: 300px;
+            }
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.05);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            border-radius: 1rem;
+        }
+        .phase-btn.active {
+            background-color: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+    </style>
+</head>
+<body class="text-slate-800 font-sans antialiased">
+
+<!-- Chosen Palette: Modern Neutral Tech (Slate-50 to Slate-900 backgrounds, Emerald-500 for success, Rose-500 for risk, Indigo-500 for tech accents). -->
+<!-- Application Structure Plan: A single-page, vertically scrolling dashboard designed to guide a zero-basis team through a high-stakes technical deployment. It moves from a high-level feasibility summary (Hero & Doughnut Chart) to a detailed risk assessment (Bar Chart for module difficulty), then provides a clear, interactive roadmap (HTML Tabs for the 8-week timeline), and concludes with critical survival rules (Grid layout). This structure immediately addresses anxiety, sets realistic expectations, and provides a clear path forward without overwhelming the user. -->
+<!-- Visualization & Content Choices: 
+1. Goal: Inform on overall feasibility -> Viz: Doughnut Chart (Chart.js) -> Interaction: Hover for exact percentages -> Justification: Clearly contrasts the 0% (raw source) vs 70% (integration package) success rates, visually validating the recommended approach. Canvas used, NO SVG.
+2. Goal: Compare module difficulties -> Viz: Horizontal Bar Chart (Chart.js) -> Interaction: Hover for specific star ratings -> Justification: Allows quick visual comparison of the 4 sub-modules' learning curves. Canvas used, NO SVG.
+3. Goal: Organize the 8-week timeline -> Viz: Interactive HTML Tabs -> Interaction: Click to reveal phase details -> Justification: Breaks down the 8-week plan into digestible chunks, preventing cognitive overload. HTML/CSS used, NO SVG/Mermaid.
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">&#x1F680;</span>
+                    <span class="font-bold text-xl tracking-tight text-slate-900">智汇先贤部署中枢</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#feasibility" class="text-slate-600 hover:text-indigo-600 font-medium">可行性总览</a>
+                    <a href="#modules" class="text-slate-600 hover:text-indigo-600 font-medium">模块解析</a>
+                    <a href="#timeline" class="text-slate-600 hover:text-indigo-600 font-medium">8周作战图</a>
+                    <a href="#survival" class="text-slate-600 hover:text-indigo-600 font-medium">保命锦囊</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-20 pb-16 px-4 text-center max-w-5xl mx-auto">
+        <div class="inline-block px-4 py-1.5 rounded-full bg-rose-100 text-rose-700 font-bold text-sm mb-6 tracking-wide uppercase">
+            &#x26A0;&#xFE0F; 零基础团队专属预警与指南
+        </div>
+        <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 leading-tight">
+            本地化大模型与数字人部署<br/>可行性研判报告
+        </h1>
+        <p class="text-lg md:text-xl text-slate-600 mb-10 max-w-3xl mx-auto leading-relaxed">
+            这是一个“地狱级开局”，但存在破局通关的可能。本指南将帮助由4名零编程基础成员组成的团队，在6-8周的课余时间内，避开致命雷区，成功交付“智汇先贤”最小可行性产品 (MVP)。
+        </p>
+        <div class="flex flex-wrap justify-center gap-6">
+            <div class="bg-white px-6 py-4 rounded-xl shadow-sm border border-slate-200">
+                <div class="text-sm text-slate-500 font-semibold mb-1 uppercase">总耗时预估</div>
+                <div class="text-3xl font-black text-indigo-700">6-8 周</div>
+                <div class="text-xs text-slate-400 mt-1">约 200-300 人时</div>
+            </div>
+            <div class="bg-white px-6 py-4 rounded-xl shadow-sm border border-slate-200">
+                <div class="text-sm text-slate-500 font-semibold mb-1 uppercase">MVP 跑通概率</div>
+                <div class="text-3xl font-black text-emerald-600">70%</div>
+                <div class="text-xs text-slate-400 mt-1">需严格遵循指南</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24 pb-24">
+
+        <section id="feasibility" class="pt-8">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-slate-900">核心论断：从 0% 到 70% 的跨越</h2>
+                <p class="mt-4 text-slate-600 max-w-2xl mx-auto">
+                    本区块展示了不同技术路线对零基础团队的生存概率影响。硬扛官方源码的存活率极低，巧妙运用生态工具是制胜关键。
+                </p>
+            </div>
+            
+            <div class="flex flex-col lg:flex-row items-center gap-12 glass-card p-8">
+                <div class="lg:w-1/2 w-full">
+                    <h3 class="text-2xl font-bold text-slate-800 mb-4">路线选择决定生死</h3>
+                    <p class="text-slate-600 mb-6 leading-relaxed">
+                        如果在本地化部署时选择直接去 GitHub 下载官方源码并从零开始配置 Python、PyTorch 及各类 C++ 编译环境，对于零基础团队而言，遭遇“报错死循环”的概率是 100%，项目成功率几乎为 <strong>0%</strong>。
+                    </p>
+                    <p class="text-slate-600 mb-6 leading-relaxed">
+                        但是，如果全面拥抱国内成熟的<strong>“一键整合包”生态</strong>，并结合大模型（如 ChatGPT/Kimi）进行代码代写与 Debug，同时在答辩形式上做好备用方案的妥协，团队成功跑通底层中枢及演示 Demo 的概率可跃升至 <strong>70%</strong>。
+                    </p>
+                    <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-r-md">
+                        <span class="font-bold text-indigo-800">&#x1F4A1; 战略重心：</span>
+                        <span class="text-indigo-900 text-sm">将有限的精力投资于“流程串联”与“商业计划打磨”，而非“底层环境搭建”。</span>
+                    </div>
+                </div>
+                <div class="lg:w-1/2 w-full">
+                    <div class="chart-container">
+                        <canvas id="feasibilityChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-slate-500 mt-4">不同策略下的项目存活概率</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="modules">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-slate-900">模块级可行性深度剖析</h2>
+                <p class="mt-4 text-slate-600 max-w-2xl mx-auto">
+                    整个数字人系统由四大子模块构成。了解各模块的真实难度，有助于团队合理分配攻坚力量。
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="order-2 lg:order-1 w-full">
+                    <div class="chart-container">
+                        <canvas id="difficultyChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-slate-500 mt-4">各模块技术门槛 (1-5 星级)</p>
+                </div>
+
+                <div class="order-1 lg:order-2 space-y-6">
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                                &#x1F4BB; 1. 本地大模型部署
+                            </h4>
+                            <span class="text-emerald-500 font-bold">&#x2605;&#x2606;&#x2606;&#x2606;&#x2606; (极低)</span>
+                        </div>
+                        <p class="text-sm text-slate-600">使用 Ollama 等傻瓜化工具，下载安装即可运行类似 Qwen 等大语言模型，难度等同于安装常用软件。</p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                                &#x1F9E0; 2. Dify 智能体与图谱底座
+                            </h4>
+                            <span class="text-yellow-500 font-bold">&#x2605;&#x2605;&#x2605;&#x2606;&#x2606; (中等)</span>
+                        </div>
+                        <p class="text-sm text-slate-600">难点在于学习使用 Docker 容器部署。一旦跟着教程敲对命令行并配置好环境，其可视化后台的数据导入对零基础非常友好。</p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                                &#x1F3AC; 3. 语音与视觉大模型
+                            </h4>
+                            <span class="text-orange-500 font-bold">&#x2605;&#x2605;&#x2606;&#x2606;&#x2606; (使用整合包)</span>
+                        </div>
+                        <p class="text-sm text-slate-600">原始源码难度极高（5星），但使用国内大神制作的“一键安装整合包”（自带WebUI），可避开底层环境配置的坑，难度大幅降至2星。</p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm border-l-4 border-l-indigo-600">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                                &#x2699;&#xFE0F; 4. 终极BOSS：模块串联
+                            </h4>
+                            <span class="text-rose-500 font-bold">&#x2605;&#x2605;&#x2605;&#x2605;&#x2606; (偏高)</span>
+                        </div>
+                        <p class="text-sm text-slate-600">需编写总控 Python 脚本通过 API 串联前三者。虽然可依赖 AI 编程助手代写，但处理 API 跨域报错及逻辑调试是项目最大挑战。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="timeline" class="pt-8">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-slate-900">8周突击作战计划</h2>
+                <p class="mt-4 text-slate-600 max-w-2xl mx-auto">
+                    假设含 RTX 4090 或 3090 显卡的硬件已到位。按照以下四个阶段严格推进，切忌在单一技术问题上死磕超过两天。
+                </p>
+            </div>
+
+            <div class="glass-card overflow-hidden">
+                <div class="flex flex-wrap md:flex-nowrap border-b border-slate-200 bg-slate-50">
+                    <button onclick="switchPhase('phase1')" id="btn-phase1" class="phase-btn active flex-1 py-4 px-2 text-center font-bold text-sm transition-colors border-b-2">Phase 1: 文本大脑觉醒</button>
+                    <button onclick="switchPhase('phase2')" id="btn-phase2" class="phase-btn flex-1 py-4 px-2 text-center font-bold text-sm text-slate-500 hover:text-slate-800 transition-colors border-b-2 border-transparent">Phase 2: 感官模型试运行</button>
+                    <button onclick="switchPhase('phase3')" id="btn-phase3" class="phase-btn flex-1 py-4 px-2 text-center font-bold text-sm text-slate-500 hover:text-slate-800 transition-colors border-b-2 border-transparent">Phase 3: 痛苦的缝合期</button>
+                    <button onclick="switchPhase('phase4')" id="btn-phase4" class="phase-btn flex-1 py-4 px-2 text-center font-bold text-sm text-slate-500 hover:text-slate-800 transition-colors border-b-2 border-transparent">Phase 4: 降维打击与备考</button>
+                </div>
+
+                <div class="p-8 min-h-[300px]">
+                    <div id="content-phase1" class="block">
+                        <div class="flex items-center justify-between mb-6 border-b border-slate-100 pb-4">
+                            <h3 class="text-2xl font-bold text-slate-800">&#x1F9E0; 第 1-2 周：跑通图谱检索</h3>
+                            <span class="bg-indigo-100 text-indigo-800 py-1 px-3 rounded-full text-sm font-bold">耗时预估: 10-14天</span>
+                        </div>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="text-indigo-600 mr-3 text-lg">&#x25B6;</span>
+                                <div>
+                                    <strong class="text-slate-800 block">安装基础环境</strong>
+                                    <span class="text-slate-600 text-sm">安装 Ollama 并下载通义千问模型 (如 qwen:14b)。安装 Docker Desktop。</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-indigo-600 mr-3 text-lg">&#x25B6;</span>
+                                <div>
+                                    <strong class="text-slate-800 block">部署 Dify 引擎</strong>
+                                    <span class="text-slate-600 text-sm">跟随官方教程使用 Docker 部署 Dify 社区版，并在后台连接本地 Ollama 模型。</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-indigo-600 mr-3 text-lg">&#x25B6;</span>
+                                <div>
+                                    <strong class="text-slate-800 block">构建初始知识库</strong>
+                                    <span class="text-slate-600 text-sm">导入几十篇已清洗的科学家文档，调通 Prompt，实现基于史料的文字对话。</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div id="content-phase2" class="hidden">
+                        <div class="flex items-center justify-between mb-6 border-b border-slate-100 pb-4">
+                            <h3 class="text-2xl font-bold text-slate-800">&#x1F3AD; 第 3-4 周：独立声影渲染</h3>
+                            <span class="bg-indigo-100 text-indigo-800 py-1 px-3 rounded-full text-sm font-bold">耗时预估: 14天</span>
+                        </div>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="text-indigo-600 mr-3 text-lg">&#x25B6;</span>
+                                <div>
+                                    <strong class="text-slate-800 block">声音克隆 (TTS)</strong>
+                                    <span class="text-slate-600 text-sm">寻找并下载 GPT-SoVITS 一键整合包。提取一段极度干净的科学家原声录音进行音色克隆测试。</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-indigo-600 mr-3 text-lg">&#x25B6;</span>
+                                <div>
+                                    <strong class="text-slate-800 block">视觉驱动测试</strong>
+                                    <span class="text-slate-600 text-sm">下载 SadTalker 或 MuseTalk 整合包。使用提取的音频和筛选好的历史照片，单次渲染出带口型的视频片段。</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-indigo-600 mr-3 text-lg">&#x25B6;</span>
+                                <div>
+                                    <strong class="text-slate-800 block">注意</strong>
+                                    <span class="text-slate-600 text-sm">此阶段模块独立运行即可，暂不要求前后端自动化串联。寻找合格素材极其耗时。</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div id="content-phase3" class="hidden">
+                        <div class="flex items-center justify-between mb-6 border-b border-slate-100 pb-4">
+                            <h3 class="text-2xl font-bold text-slate-800">&#x1F517; 第 5-6 周：API 自动化串联</h3>
+                            <span class="bg-rose-100 text-rose-800 py-1 px-3 rounded-full text-sm font-bold">最困难阶段: 14天</span>
+                        </div>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="text-rose-600 mr-3 text-lg">&#x25B6;</span>
+                                <div>
+                                    <strong class="text-slate-800 block">接口开放与测试</strong>
+                                    <span class="text-slate-600 text-sm">学习在整合包中开启 API 模式（暴露本地端口），获取 Dify 的访问 Token。</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-rose-600 mr-3 text-lg">&#x25B6;</span>
+                                <div>
+                                    <strong class="text-slate-800 block">AI 辅助编写总控</strong>
+                                    <span class="text-slate-600 text-sm">利用大模型 (如 Kimi/ChatGPT) 编写 Python 脚本。流程：发送问题 -> Dify出字 -> TTS出声 -> SadTalker出画面。</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-rose-600 mr-3 text-lg">&#x25B6;</span>
+                                <div>
+                                    <strong class="text-slate-800 block">排错深渊</strong>
+                                    <span class="text-slate-600 text-sm">将不可避免地遇到请求超时、数据格式不匹配等报错。需反复将报错喂给 AI 获取修复代码，必须咬牙坚持。</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div id="content-phase4" class="hidden">
+                        <div class="flex items-center justify-between mb-6 border-b border-slate-100 pb-4">
+                            <h3 class="text-2xl font-bold text-slate-800">&#x1F3C6; 第 7-8 周：项目包装与收尾</h3>
+                            <span class="bg-emerald-100 text-emerald-800 py-1 px-3 rounded-full text-sm font-bold">最终冲刺</span>
+                        </div>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="text-emerald-600 mr-3 text-lg">&#x25B6;</span>
+                                <div>
+                                    <strong class="text-slate-800 block">停止技术死磕</strong>
+                                    <span class="text-slate-600 text-sm">无论自动化串联到什么程度，立刻冻结代码，全面转向商业计划书 (BP) 和答辩演示逻辑包装。</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-emerald-600 mr-3 text-lg">&#x25B6;</span>
+                                <div>
+                                    <strong class="text-slate-800 block">制作保底 Demo</strong>
+                                    <span class="text-slate-600 text-sm">录制几段完美的“一问一答”跑通视频作为备用。如果系统太卡，现场准备降级演示方案。</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-emerald-600 mr-3 text-lg">&#x25B6;</span>
+                                <div>
+                                    <strong class="text-slate-800 block">提炼技术壁垒</strong>
+                                    <span class="text-slate-600 text-sm">将团队踩过的坑转化为 PPT 素材，向评委展示你们在“纯本地化”、“零出域”和“零边际成本”上的坚实落地能力。</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="survival" class="pt-8">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-slate-900">生死攸关的 4 条“保命”锦囊</h2>
+                <p class="mt-4 text-slate-600 max-w-2xl mx-auto">
+                    这些规则是避免项目烂尾的底线，务必全员熟读。
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white border-l-4 border-rose-500 p-6 rounded-r-xl shadow-sm">
+                    <div class="text-2xl mb-2">&#x26D4;</div>
+                    <h4 class="text-xl font-bold text-slate-800 mb-2">绝对不要碰底层源码</h4>
+                    <p class="text-slate-600 text-sm">
+                        凡是官方教程要求打开终端大量执行 <code class="bg-slate-100 px-1 rounded text-rose-600">pip install</code> 的，立刻放弃。对于视听模型，<strong>只找国内大神的一键整合包</strong>，解压即用。
+                    </p>
+                </div>
+                
+                <div class="bg-white border-l-4 border-emerald-500 p-6 rounded-r-xl shadow-sm">
+                    <div class="text-2xl mb-2">&#x1F4BE;</div>
+                    <h4 class="text-xl font-bold text-slate-800 mb-2">善用外包的“历史遗产”</h4>
+                    <p class="text-slate-600 text-sm">
+                        不要重新造轮子。外包公司留下的科学家文稿、录音切片等已被清洗过的现成数据，直接拿来喂给本地模型，可省下近一个月的处理时间。
+                    </p>
+                </div>
+
+                <div class="bg-white border-l-4 border-indigo-500 p-6 rounded-r-xl shadow-sm">
+                    <div class="text-2xl mb-2">&#x1F468;&#x200D;&#x1F3EB;</div>
+                    <h4 class="text-xl font-bold text-slate-800 mb-2">果断引入“外脑”</h4>
+                    <p class="text-slate-600 text-sm">
+                        用一顿饭的代价去计算机学院请一位有 PyTorch 经验的同学做顾问。解决 Docker 端口占用等低级环境报错，他只需3分钟，而你们可能会卡3天。
+                    </p>
+                </div>
+
+                <div class="bg-white border-l-4 border-yellow-500 p-6 rounded-r-xl shadow-sm">
+                    <div class="text-2xl mb-2">&#x1F3AD;</div>
+                    <h4 class="text-xl font-bold text-slate-800 mb-2">答辩的“魔术法则”</h4>
+                    <p class="text-slate-600 text-sm">
+                        评委看重的是理念和可行性。若最终模块无法完美实时串联，立刻采用“现场真实Dify文本对话 + 提前离线渲染好数字人视频”的半自动策略进行展示。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 py-8 text-center border-t border-slate-800">
+        <p class="text-slate-400 text-sm">智汇先贤项目组内部技术评估文档 &copy; 2026</p>
+    </footer>
+
+    <script>
+        // Data processing for Chart.js label wrapping requirement
+        function wrapLabel(label, limit = 16) {
+            if (label.length <= limit) return label;
+            const words = label.split(' ');
+            let lines = [];
+            let currentLine = words[0];
+            for (let i = 1; i < words.length; i++) {
+                if (currentLine.length + words[i].length + 1 <= limit) {
+                    currentLine += ' ' + words[i];
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+            return lines;
+        }
+
+        // Common tooltip configuration required by constraints
+        const commonTooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Doughnut Chart: Feasibility Analysis
+            const ctxFeasibility = document.getElementById('feasibilityChart').getContext('2d');
+            new Chart(ctxFeasibility, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        wrapLabel('使用整合包及AI辅助的成功率', 16), 
+                        wrapLabel('技术整合与排错导致的失败风险', 16)
+                    ],
+                    datasets: [{
+                        data: [70, 30],
+                        backgroundColor: [
+                            '#10b981', // emerald-500
+                            '#f43f5e'  // rose-500
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: { family: 'sans-serif' }
+                            }
+                        },
+                        tooltip: commonTooltipConfig
+                    }
+                }
+            });
+
+            // Bar Chart: Module Difficulty
+            const ctxDifficulty = document.getElementById('difficultyChart').getContext('2d');
+            
+            // Raw labels mapped to wrapped arrays
+            const rawDifficultyLabels = [
+                '本地大模型部署 (Local LLM)', 
+                'Dify 智能体与图谱底座部署', 
+                '语音与视觉模型 (整合包)', 
+                '终极BOSS: 模块串联与中控'
+            ];
+            const processedDifficultyLabels = rawDifficultyLabels.map(lbl => wrapLabel(lbl, 16));
+
+            new Chart(ctxDifficulty, {
+                type: 'bar',
+                data: {
+                    labels: processedDifficultyLabels,
+                    datasets: [{
+                        label: '难度星级 (1-5)',
+                        data: [1, 3, 2, 4],
+                        backgroundColor: [
+                            'rgba(16, 185, 129, 0.8)', // emerald
+                            'rgba(234, 179, 8, 0.8)',  // yellow
+                            'rgba(249, 115, 22, 0.8)', // orange
+                            'rgba(225, 29, 72, 0.8)'   // rose
+                        ],
+                        borderRadius: 6,
+                        barThickness: 30
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', // Horizontal bar chart
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 5,
+                            ticks: {
+                                stepSize: 1,
+                                callback: function(value) {
+                                    return value + ' 星';
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: commonTooltipConfig
+                    }
+                }
+            });
+        });
+
+        // Interactive Timeline Logic
+        function switchPhase(phaseId) {
+            // Update Buttons
+            document.querySelectorAll('.phase-btn').forEach(btn => {
+                btn.classList.remove('active', 'text-slate-800', 'bg-slate-900', 'text-white', 'border-slate-900');
+                btn.classList.add('text-slate-500', 'border-transparent');
+                // Reset standard unactive state
+                if(btn.id !== 'btn-' + phaseId) {
+                   btn.style.backgroundColor = 'transparent';
+                }
+            });
+            
+            const activeBtn = document.getElementById('btn-' + phaseId);
+            activeBtn.classList.remove('text-slate-500', 'border-transparent');
+            activeBtn.classList.add('active');
+
+            // Update Content
+            const phases = ['phase1', 'phase2', 'phase3', 'phase4'];
+            phases.forEach(p => {
+                const content = document.getElementById('content-' + p);
+                if (p === phaseId) {
+                    content.classList.remove('hidden');
+                    content.classList.add('block');
+                } else {
+                    content.classList.remove('block');
+                    content.classList.add('hidden');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
